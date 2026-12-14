@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Log in &middot; GreenLeaf Grocers{% endblock %}
+{% block bare %}
+<div class="login">
+  <section class="login-art">
+    <svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><path d="M14 104C14 44 46 12 108 12c0 62-32 92-94 92z" fill="#F0A92E"/><path d="M20 98C50 70 72 52 96 28" stroke="#123C2A" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <h1>GreenLeaf Grocers</h1>
+    <p>Stock, billing and sales in one place. Know what is selling, what is running out and what is about to expire.</p>
+  </section>
+  <section class="login-form">
+    {% include '_flashes.html' %}
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h2>Log in</h2>
+      <label>Username<input name="username" autocomplete="username" autofocus required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Log in</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

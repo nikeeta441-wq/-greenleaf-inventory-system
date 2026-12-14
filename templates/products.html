@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Products &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Products</h1><p class="muted">{{ products | length }} shown</p></div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('products.import_csv') }}">Import CSV</a>
+    <a class="btn" href="{{ url_for('products.export_csv') }}">Export CSV</a>
+    <a class="btn primary" href="{{ url_for('products.create') }}">Add product</a>
+  </div>
+</header>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name, category or ID">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="flag">
+    <option value="">Any stock status</option>
+    <option value="low" {{ 'selected' if flag == 'low' }}>Low stock</option>
+    <option value="out" {{ 'selected' if flag == 'out' }}>Out of stock</option>
+    <option value="expiring" {{ 'selected' if flag == 'expiring' }}>Expiring soon</option>
+    <option value="expired" {{ 'selected' if flag == 'expired' }}>Expired</option>
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  {% if q or category or flag %}<a class="link" href="{{ url_for('products.index') }}">Clear</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>ID</th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th>Expiry</th><th>Supplier</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td class="muted">{{ p.product_id }}</td>
+      <td><strong>{{ p.name }}</strong></td>
+      <td>{{ p.category }}</td>
+      <td class="num">{{ p.unit_price | inr }}</td>
+      <td class="num">
+        {% if p.stock_qty == 0 %}<span class="tag bad">Out</span>
+        {% elif p.stock_qty <= p.reorder_level %}<span class="tag warn">{{ p.stock_qty }} low</span>
+        {% else %}{{ p.stock_qty }}{% endif %}
+      </td>
+      <td>{% if p.expiry_date %}<span class="{{ 'bad-text' if p.expiry_date < today_iso }}">{{ p.expiry_date | nice_date }}</span>{% else %}<span class="muted">&ndash;</span>{% endif %}</td>
+      <td class="muted">{{ p.supplier_name or '' }}</td>
+      <td class="row-actions">
+        <a class="link" href="{{ url_for('products.edit', product_id=p.product_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('products.delete', product_id=p.product_id) }}" onsubmit="return confirm('Delete {{ p.name | replace("'", "") }}?');">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="link danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">No products match. Try a different search or <a href="{{ url_for('products.create') }}">add a new product</a>.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

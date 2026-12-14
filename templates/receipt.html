@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Bill #{{ '%05d' | format(sale.sale_id) }} &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head no-print">
+  <div><h1>Bill saved</h1><p class="muted">Stock has been updated.</p></div>
+  <div class="actions">
+    <button class="btn" onclick="window.print()">Print</button>
+    <a class="btn" href="{{ url_for('billing.receipt_pdf', sale_id=sale.sale_id) }}" target="_blank">PDF</a>
+    <a class="btn" href="{{ url_for('billing.receipt_csv', sale_id=sale.sale_id) }}">CSV</a>
+    <a class="btn primary" href="{{ url_for('billing.billing') }}">Next customer</a>
+  </div>
+</header>
+<div class="paper-wrap centered">
+  <div class="paper print-area">
+    <h2>GreenLeaf Grocers</h2>
+    <p class="paper-sub">Bill #{{ '%05d' | format(sale.sale_id) }}<br>{{ sale.sale_date | nice_date }}, {{ sale.sale_time[:5] }}<br>Served by {{ sale.cashier }}</p>
+    <ul class="cart static">
+      {% for it in items %}
+      <li><div class="n">{{ it.name }}<small>{{ it.quantity }} &times; {{ it.price | inr }}</small></div><b>{{ it.line_total | inr }}</b></li>
+      {% endfor %}
+    </ul>
+    <dl class="sums">
+      <div><dt>Subtotal</dt><dd>{{ sale.subtotal | inr }}</dd></div>
+      <div><dt>Discount ({{ '%g' | format(sale.discount_pct) }}%)</dt><dd>-{{ (sale.subtotal - sale.total_amount) | inr }}</dd></div>
+      <div class="grand"><dt>Total</dt><dd>{{ sale.total_amount | inr }}</dd></div>
+    </dl>
+    <p class="paper-sub">Thank you. See you again!</p>
+  </div>
+</div>
+{% endblock %}

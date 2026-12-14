@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ code }}{% endblock %}
+{% set shell = true %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn primary" href="{{ url_for('main.home') }}">Back to start</a></p>
+</section>
+{% endblock %}
+{% block bare %}
+<div class="login" style="grid-template-columns:1fr"><section class="login-form"><h1>{{ code }}</h1><p>{{ message }}</p><p><a class="btn primary" href="{{ url_for('auth.login') }}">Go to login</a></p></section></div>
+{% endblock %}

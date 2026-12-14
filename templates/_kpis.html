@@ -1,0 +1,7 @@
+<section class="kpis">
+  <div><b>{{ k.revenue | inr }}</b><span>Total revenue</span></div>
+  <div><b>{{ k.avg_bill | inr }}</b><span>Average bill &middot; {{ k.bills }} bills</span></div>
+  <div><b>{{ k.turnover }}x</b><span>Stock turnover</span></div>
+  <div class="{{ 'warn' if k.low_stock }}"><b>{{ k.low_stock }}</b><span>Items to reorder</span></div>
+  <div><b>{{ '%.1f' | format(k.top_category_share) }}%</b><span>{{ k.top_category }} share</span></div>
+</section>

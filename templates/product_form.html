@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if product else 'Add' }} product &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Edit ' ~ product.name if product else 'Add a product' }}</h1></header>
+<form method="post" class="panel form-grid">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="wide">Product name<input name="name" value="{{ values.get('name', '') }}" maxlength="80" required></label>
+  <label>Category
+    <input name="category" list="cats" value="{{ values.get('category', '') }}" required>
+    <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+  </label>
+  <label>Supplier
+    <select name="supplier_id">
+      <option value="">None</option>
+      {% for s in suppliers %}<option value="{{ s.supplier_id }}" {{ 'selected' if values.get('supplier_id') | string == s.supplier_id | string }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Price (&#8377;)<input name="unit_price" type="number" step="0.01" min="0" value="{{ values.get('unit_price', '') }}" required></label>
+  <label>Stock on hand<input name="stock_qty" type="number" min="0" step="1" value="{{ values.get('stock_qty', '') }}" required></label>
+  <label>Reorder when stock reaches<input name="reorder_level" type="number" min="0" step="1" value="{{ values.get('reorder_level', 10) }}"></label>
+  <label>Expiry date <small>(leave empty if it doesn't expire)</small><input name="expiry_date" type="date" value="{{ values.get('expiry_date') or '' }}"></label>
+  <div class="wide actions">
+    <button class="btn primary" type="submit">Save product</button>
+    <a class="btn" href="{{ url_for('products.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

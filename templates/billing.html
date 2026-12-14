@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}New bill &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>New bill</h1><p class="muted">Search a product, or type its ID and press Enter.</p></div></header>
+
+<div class="till">
+  <section class="shelf">
+    <div class="filters tight">
+      <input id="q" type="search" placeholder="Search products" autocomplete="off" autofocus>
+      <select id="cat">
+        <option value="">All categories</option>
+        {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <ul id="results" class="results"></ul>
+  </section>
+
+  <aside class="paper-wrap">
+    <div class="paper" id="paper">
+      <h2>GreenLeaf Grocers</h2>
+      <p class="paper-sub">{{ session.full_name }}</p>
+      <ul id="cart" class="cart"></ul>
+      <p id="cart-empty" class="paper-empty">No items yet.<br>Tap a product to add it.</p>
+      <dl class="sums">
+        <div><dt>Subtotal</dt><dd id="subtotal">&#8377;0.00</dd></div>
+        <div class="disc"><dt><label for="discount">Discount %</label></dt>
+          <dd><input id="discount" type="number" min="0" max="{{ max_discount }}" step="1" value="0"></dd></div>
+        <div><dt>Discount</dt><dd id="disc-amt">&#8377;0.00</dd></div>
+        <div class="grand"><dt>Total</dt><dd id="total">&#8377;0.00</dd></div>
+      </dl>
+      <p id="msg" class="paper-msg" role="alert"></p>
+      <div class="actions">
+        <button id="pay" class="btn primary" disabled>Complete bill</button>
+        <button id="clear" class="btn" type="button">Clear</button>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.MAX_DISCOUNT = {{ max_discount }};</script>
+<script src="{{ url_for('static', filename='js/billing.js') }}"></script>
+{% endblock %}

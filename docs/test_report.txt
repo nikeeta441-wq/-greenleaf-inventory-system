@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/greenleaf
+plugins: platformdirs-4.13.0
+collecting ... collected 34 items
+
+tests/test_app.py::test_admin_can_log_in PASSED                          [  2%]
+tests/test_app.py::test_wrong_password_is_rejected PASSED                [  5%]
+tests/test_app.py::test_password_is_stored_hashed PASSED                 [  8%]
+tests/test_app.py::test_cashier_cannot_open_admin_pages PASSED           [ 11%]
+tests/test_app.py::test_login_required_for_billing PASSED                [ 14%]
+tests/test_app.py::test_sale_reduces_stock PASSED                        [ 17%]
+tests/test_app.py::test_total_and_discount_are_correct PASSED            [ 20%]
+tests/test_app.py::test_same_product_twice_becomes_one_line PASSED       [ 23%]
+tests/test_app.py::test_bad_quantities_are_rejected[0] PASSED            [ 26%]
+tests/test_app.py::test_bad_quantities_are_rejected[-2] PASSED           [ 29%]
+tests/test_app.py::test_bad_quantities_are_rejected[abc] PASSED          [ 32%]
+tests/test_app.py::test_bad_quantities_are_rejected[1.5] PASSED          [ 35%]
+tests/test_app.py::test_bad_quantities_are_rejected[] PASSED             [ 38%]
+tests/test_app.py::test_cannot_sell_more_than_stock_and_nothing_changes PASSED [ 41%]
+tests/test_app.py::test_expired_product_cannot_be_sold PASSED            [ 44%]
+tests/test_app.py::test_invalid_discount_is_rejected[-5] PASSED          [ 47%]
+tests/test_app.py::test_invalid_discount_is_rejected[80] PASSED          [ 50%]
+tests/test_app.py::test_invalid_discount_is_rejected[x] PASSED           [ 52%]
+tests/test_app.py::test_empty_bill_is_rejected PASSED                    [ 55%]
+tests/test_app.py::test_checkout_endpoint_end_to_end PASSED              [ 58%]
+tests/test_app.py::test_checkout_endpoint_returns_friendly_error PASSED  [ 61%]
+tests/test_app.py::test_product_form_rejects_bad_values PASSED           [ 64%]
+tests/test_app.py::test_parse_date_accepts_only_real_dates PASSED        [ 67%]
+tests/test_app.py::test_admin_can_add_edit_search_and_delete PASSED      [ 70%]
+tests/test_app.py::test_product_with_sales_is_archived_not_deleted PASSED [ 73%]
+tests/test_app.py::test_csv_import_saves_good_rows_and_reports_bad_ones PASSED [ 76%]
+tests/test_app.py::test_csv_import_without_required_columns_fails_cleanly PASSED [ 79%]
+tests/test_app.py::test_low_stock_and_expiry_reports PASSED              [ 82%]
+tests/test_app.py::test_kpis_match_the_bills PASSED                      [ 85%]
+tests/test_app.py::test_daily_report_fills_empty_days PASSED             [ 88%]
+tests/test_app.py::test_slow_moving_lists_unsold_items PASSED            [ 91%]
+tests/test_app.py::test_report_pages_and_exports_load PASSED             [ 94%]
+tests/test_app.py::test_bad_date_range_never_crashes PASSED              [ 97%]
+tests/test_app.py::test_unknown_page_shows_friendly_404 PASSED           [100%]
+
+============================== 34 passed in 7.90s ==============================

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Bills &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'All bills' if session.role == 'admin' else 'My bills' }}</h1></header>
+<form class="filters" method="get">
+  <label class="inline">From <input type="date" name="start" value="{{ start }}"></label>
+  <label class="inline">To <input type="date" name="end" value="{{ end }}"></label>
+  <button class="btn" type="submit">Show</button>
+  {% if start or end %}<a class="link" href="{{ url_for('billing.bills') }}">Clear</a>{% endif %}
+</form>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Bill</th><th>Date</th><th>Time</th><th>Cashier</th><th class="num">Items</th><th class="num">Discount</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for s in sales %}
+    <tr>
+      <td><a class="link" href="{{ url_for('billing.receipt', sale_id=s.sale_id) }}">#{{ '%05d' | format(s.sale_id) }}</a></td>
+      <td>{{ s.sale_date | nice_date }}</td><td>{{ s.sale_time[:5] }}</td><td>{{ s.cashier }}</td>
+      <td class="num">{{ s.units }}</td>
+      <td class="num">{{ '%g' | format(s.discount_pct) ~ '%' if s.discount_pct else '' }}</td>
+      <td class="num"><strong>{{ s.total_amount | inr }}</strong></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No bills in this range yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Showing the latest 200 bills at most.</p>
+{% endblock %}

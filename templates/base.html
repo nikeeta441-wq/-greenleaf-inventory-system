@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>{% block title %}GreenLeaf Grocers{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26C6 12 14 5 27 5c0 13-7 21-21 21z' fill='%231E6B47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Courier+Prime:wght@400;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% if session.user_id %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="{{ url_for('main.home') }}">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 27C5 12 13 4 28 4c0 15-8 23-23 23z" fill="#F0A92E"/><path d="M6 26C14 18 19 14 24 9" stroke="#123C2A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>GreenLeaf<small>Grocers</small></span>
+    </a>
+    <nav>
+      {% set ep = request.endpoint or '' %}
+      {% if session.role == 'admin' %}
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if ep == 'main.dashboard' }}">Dashboard</a>
+      {% endif %}
+      <a href="{{ url_for('billing.billing') }}" class="{{ 'on' if ep == 'billing.billing' }}">New bill</a>
+      <a href="{{ url_for('billing.bills') }}" class="{{ 'on' if ep in ('billing.bills', 'billing.receipt') }}">{{ 'All bills' if session.role == 'admin' else 'My bills' }}</a>
+      {% if session.role == 'admin' %}
+        <a href="{{ url_for('products.index') }}" class="{{ 'on' if ep.startswith('products.') }}">Products</a>
+        <a href="{{ url_for('reports.index') }}" class="{{ 'on' if ep.startswith('reports.') }}">Reports</a>
+      {% endif %}
+    </nav>
+    <div class="who">
+      <div><strong>{{ session.full_name }}</strong><span>{{ session.role }}</span></div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="link" type="submit">Log out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main">
+    {% include '_flashes.html' %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block bare %}{% endblock %}
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

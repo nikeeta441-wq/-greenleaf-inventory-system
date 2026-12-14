@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Reports &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Reports</h1><p class="muted">{{ start | nice_date }} to {{ end | nice_date }}</p></div>
+  <div class="seg big" id="metric-toggle" title="Switch every chart">
+    <button class="on" data-metric="revenue">Revenue</button><button data-metric="units">Quantity</button>
+  </div>
+</header>
+
+<form class="filters" method="get" id="range-form">
+  <label class="inline">From <input type="date" name="start" value="{{ start }}"></label>
+  <label class="inline">To <input type="date" name="end" value="{{ end }}"></label>
+  <button class="btn" type="submit">Apply</button>
+  <span class="presets">
+    <a class="link" href="#" data-days="7">Last 7 days</a>
+    <a class="link" href="#" data-days="30">30 days</a>
+    <a class="link" href="#" data-days="90">90 days</a>
+  </span>
+</form>
+
+{% include '_kpis.html' %}
+
+<section class="panel">
+  <div class="panel-head"><h2>Daily sales</h2><a class="link" href="{{ url_for('reports.export', kind='daily', start=start, end=end) }}">Download CSV</a></div>
+  <div id="chart-daily" class="chart"></div>
+</section>
+
+<div class="split even">
+  <section class="panel">
+    <div class="panel-head"><h2>Top 10 products</h2><a class="link" href="{{ url_for('reports.export', kind='top-products', start=start, end=end) }}">CSV</a></div>
+    <div id="chart-top" class="chart tall"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Category share</h2><a class="link" href="{{ url_for('reports.export', kind='categories', start=start, end=end) }}">CSV</a></div>
+    <div id="chart-category" class="chart tall"></div>
+  </section>
+</div>
+
+<div class="split even">
+  <section class="panel">
+    <div class="panel-head"><h2>Month by month</h2><a class="link" href="{{ url_for('reports.export', kind='monthly') }}">CSV</a></div>
+    <div id="chart-monthly" class="chart"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Next 7 days</h2></div>
+    <div id="chart-forecast" class="chart"></div>
+    <p class="muted small" id="forecast-note"></p>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Low stock</h2><a class="link" href="{{ url_for('reports.export', kind='low-stock') }}">Download CSV</a></div>
+  <div class="table-wrap flat"><table>
+    <thead><tr><th>Product</th><th>Category</th><th class="num">In stock</th><th class="num">Reorder level</th><th class="num">Suggested order</th><th>Supplier</th></tr></thead>
+    <tbody>{% for r in low %}
+      <tr><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td class="num">{{ r.stock_qty }}</td><td class="num">{{ r.reorder_level }}</td>
+          <td class="num">{{ r.suggested_order }}</td><td class="muted">{{ r.supplier or '' }}{{ ' &middot; ' | safe ~ r.phone if r.phone }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No product is at or below its reorder level.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Expiring within {{ near_days }} days</h2><a class="link" href="{{ url_for('reports.export', kind='expiry') }}">Download CSV</a></div>
+  <div class="table-wrap flat"><table>
+    <thead><tr><th>Product</th><th>Category</th><th class="num">In stock</th><th>Expires</th><th>Status</th></tr></thead>
+    <tbody>{% for r in expiring %}
+      <tr><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td class="num">{{ r.stock_qty }}</td><td>{{ r.expiry_date | nice_date }}</td>
+          <td>{% if r.days_left < 0 %}<span class="tag bad">Expired {{ -r.days_left }}d ago</span>{% elif r.days_left == 0 %}<span class="tag bad">Today</span>{% else %}<span class="tag warn">{{ r.days_left }} days left</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">Nothing is expiring soon.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Slow-moving (last {{ slow_days }} days)</h2><a class="link" href="{{ url_for('reports.export', kind='slow-moving') }}">Download CSV</a></div>
+  <div class="table-wrap flat"><table>
+    <thead><tr><th>Product</th><th>Category</th><th class="num">Sold</th><th class="num">In stock</th><th class="num">Stock value</th><th>Last sold</th></tr></thead>
+    <tbody>{% for r in slow %}
+      <tr><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td class="num">{{ r.units_sold }}</td><td class="num">{{ r.stock_qty }}</td>
+          <td class="num">{{ r.stock_value | inr }}</td><td>{{ (r.last_sold | nice_date) if r.last_sold else 'never' }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">Every product has moved recently.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>window.RANGE = {start: "{{ start }}", end: "{{ end }}"};</script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Import products &middot; GreenLeaf{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Import products from CSV</h1></header>
+<section class="panel narrow">
+  <p>Your file needs these columns in the first row: <code>{{ columns | join(', ') }}</code>.
+     <code>expiry_date</code>, <code>reorder_level</code> and <code>supplier</code> can be empty. Products with a name that already exists are updated.</p>
+  <p><a class="link" href="{{ url_for('products.import_template') }}">Download a template</a></p>
+  <form method="post" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="file" name="file" accept=".csv" required>
+    <div class="actions"><button class="btn primary" type="submit">Import</button><a class="btn" href="{{ url_for('products.index') }}">Back to products</a></div>
+  </form>
+  {% if result and result.problems %}
+    <h3>Rows that were skipped</h3>
+    <ul class="plain">{% for p in result.problems %}<li><span>{{ p }}</span></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}
