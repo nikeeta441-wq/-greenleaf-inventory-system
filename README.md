@@ -26,7 +26,7 @@ Built with **Flask, SQLite, pandas and Plotly**.
 You need Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/nikita123/greenleaf-inventory-system.git
+git clone https://github.com/nikeeta441-wq/greenleaf-inventory-system.git
 cd greenleaf-inventory-system
 
 python -m venv venv
